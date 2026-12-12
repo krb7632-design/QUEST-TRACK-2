@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>앵무새 셰프의 열대 식당</title>
+<style>
+  :root{
+    --bg:#fff7e8; --ink:#3a2a1a; --muted:#8a7560; --card:#ffffff; --line:#f0dfc4;
+    --green:#2fb36b; --orange:#ff9f1c; --red:#e63b2e; --blue:#2f8fe0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    background:var(--bg);color:var(--ink);min-height:100vh}
+  button{font-family:inherit;cursor:pointer}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;
+    padding:12px 20px;background:linear-gradient(90deg,#2fb36b,#19a0a8);color:#fff}
+  header h1{margin:0;font-size:22px;letter-spacing:-.5px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap}
+  .stat{background:rgba(255,255,255,.2);padding:6px 12px;border-radius:999px;font-weight:700;font-size:15px}
+  .howto{margin:12px 20px 0;padding:10px 14px;background:#fffbe0;border:2px dashed #f2c94c;border-radius:12px;
+    font-size:14px;line-height:1.65}
+  .howto b{color:#c2410c}
+  main{display:grid;grid-template-columns:1fr 350px;gap:16px;padding:12px 20px 20px}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+
+  /* ===== 귀여운 앵무새 ===== */
+  .parrot{width:130px;height:162px;overflow:visible;filter:drop-shadow(0 3px 0 rgba(75,59,54,.08))}
+  .parrot .eyes{transform-box:fill-box;transform-origin:center;animation:blink 3.8s infinite}
+  @keyframes blink{0%,91%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  .parrot .wl,.parrot .wr{transform-box:fill-box}
+  .parrot .wl{transform-origin:100% 10%} .parrot .wr{transform-origin:0% 10%}
+  .parrot.happy .wl{animation:flapL .18s infinite alternate}
+  .parrot.happy .wr{animation:flapR .18s infinite alternate}
+  @keyframes flapL{to{transform:rotate(28deg)}} @keyframes flapR{to{transform:rotate(-28deg)}}
+
+  /* 가게 장면 */
+  .scene{position:relative;height:280px;border-radius:18px;overflow:hidden;border:2.5px solid #4b3b36;
+    background:linear-gradient(#eaf5ff 0%,#f7fbff 55%,#f6e4cc 55%,#efd6b5 100%)}
+  .scene::before{content:"🌴";position:absolute;left:46%;top:6px;font-size:64px;opacity:.35}
+  .scene::after{content:"☁️";position:absolute;right:20px;top:14px;font-size:34px;opacity:.8}
+  .counter{position:absolute;left:0;right:0;bottom:0;height:58px;background:#f2d2a8;border-top:2.5px solid #4b3b36;z-index:3}
+  .counter span{position:absolute;left:50%;top:12px;transform:translateX(-50%);color:#8a6a50;font-weight:800;letter-spacing:2px;font-size:14px}
+  .cust{position:absolute;left:26px;bottom:40px;z-index:2;transition:transform .6s ease,opacity .6s}
+  .cust.out{transform:translateX(-260px);opacity:0}
+  .cust .parrot{animation:bob 1.6s ease-in-out infinite}
+  .cust .parrot.happy{animation:jump .35s ease-in-out infinite}
+  .cust .parrot.angry{animation:shake .2s linear infinite}
+  .cust .mad{position:absolute;top:6px;right:4px;font-size:24px;display:none;animation:bob .4s infinite}
+  .cust.hurry .mad{display:block}
+  .chef{position:absolute;right:26px;bottom:40px;z-index:2}
+  .chef .parrot.happy{animation:jump .35s ease-in-out infinite}
+  .chef.cooking .parrot{animation:shake .25s linear infinite}
+  .tool{position:absolute;left:-26px;top:76px;font-size:38px;display:none;z-index:5}
+  .chef.cooking .tool{display:block;animation:wave .3s ease-in-out infinite}
+  @keyframes wave{50%{transform:rotate(-30deg) translateY(8px)}}
+  @keyframes bob{50%{transform:translateY(-5px)}}
+  @keyframes jump{50%{transform:translateY(-14px)}}
+  @keyframes shake{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+  .name{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);background:#fff;border-radius:8px;
+    padding:1px 8px;font-size:12px;font-weight:700;white-space:nowrap;z-index:4}
+  .bubble{position:absolute;left:168px;top:16px;max-width:290px;background:#fff;border-radius:16px;padding:10px 14px;
+    box-shadow:0 3px 0 rgba(0,0,0,.08);font-weight:700;z-index:4;transition:opacity .3s}
+  .bubble::after{content:"";position:absolute;left:-10px;bottom:16px;border:8px solid transparent;border-right-color:#fff}
+  .bubble .order{font-size:20px;display:block;margin:2px 0}
+  .bubble .how{display:inline-block;background:#fff1d6;color:#c2410c;border-radius:8px;padding:1px 8px;margin-right:2px}
+  .tag{font-size:11px;padding:1px 7px;border-radius:999px;color:#fff;vertical-align:middle}
+  .tag.food{background:var(--orange)} .tag.drink{background:var(--blue)} .tag.secret{background:#8f5bd6}
+  .patience{height:9px;background:#eee;border-radius:9px;overflow:hidden;margin-top:6px}
+  .patience i{display:block;height:100%;width:100%;background:var(--green);transition:background .3s}
+  .chefSay{position:absolute;right:176px;top:26px;max-width:220px;background:#fff8d6;border-radius:16px;padding:8px 12px;
+    font-size:14px;font-weight:700;z-index:4}
+  .chefSay::after{content:"";position:absolute;right:-10px;top:14px;border:8px solid transparent;border-left-color:#fff8d6}
+  .chefSay:empty{display:none}
+
+  /* 조리대 */
+  .bench{margin-top:14px;background:var(--card);border-radius:18px;padding:14px;border:2px solid var(--line)}
+  .bench h3,.book h3{margin:0 0 8px;font-size:16px}
+  .plateRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .plate{flex:1;min-width:240px;min-height:66px;border-radius:999px;background:radial-gradient(#fff,#f3ece2);
+    border:3px solid #e7d7bd;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;padding:6px 16px}
+  .plate .empty{color:var(--muted);font-size:14px}
+  .chip{display:inline-flex;flex-direction:column;align-items:center;font-size:26px;line-height:1.05;animation:pop .2s}
+  .chip small{font-size:10px;font-weight:800;color:#c2410c}
+  .chip.cookchip{background:#ffe8c2;border-radius:10px;padding:2px 5px}
+  .arrow{color:#c9b79c;font-size:14px}
+  @keyframes pop{from{transform:scale(.3)}}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:none;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:800;color:#fff;
+    box-shadow:0 3px 0 rgba(0,0,0,.18);transition:transform .08s;user-select:none;-webkit-user-select:none}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .b-gray{background:#9b8f80} .b-orange{background:var(--orange)} .b-green{background:var(--green)} .b-purple{background:#8f5bd6}
+  .methods{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;padding:10px;background:#fff4e0;border-radius:14px}
+  .methods .lbl{font-weight:800;font-size:14px;margin-right:2px}
+  .mbtn{background:#fff;color:var(--ink);border:2px solid #f4c98a;box-shadow:0 3px 0 #f4c98a}
+  .mbtn:hover{background:#ffe8c2}
+  .sectionLbl{font-weight:800;font-size:14px;margin:12px 0 0}
+  .sectionLbl span{font-weight:600;font-size:12px;color:var(--muted)}
+  .ings{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-top:6px}
+  .ing{background:#fffaf2;border:2px solid var(--line);border-radius:14px;padding:5px 2px;text-align:center}
+  .ing:hover{border-color:var(--orange);transform:translateY(-2px)}
+  .ing .e{font-size:27px;display:block}
+  .ing .n{font-size:11px;font-weight:700;color:var(--muted);display:block}
+  .ing .a{font-size:11px}
+
+  /* 레시피북 */
+  .book{background:var(--card);border-radius:18px;padding:14px;border:2px solid var(--line);align-self:start}
+  .book .sub{font-size:12px;color:var(--muted);margin:-4px 0 10px;line-height:1.5}
+  #book{max-height:720px;overflow-y:auto;padding-right:4px}
+  .secretCount{font-size:12px;font-weight:800;color:#8f5bd6;background:#f3ecff;border-radius:999px;padding:2px 8px;margin-left:6px}
+  .rc{border:2px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:8px;transition:all .2s}
+  .rc.now{border-color:var(--orange);background:#fff4e0;box-shadow:0 0 0 3px rgba(255,159,28,.25)}
+  .rc .top{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px}
+  .rc .price{font-size:12px;color:#b7791f}
+  .rc .steps{margin-top:5px;display:flex;flex-wrap:wrap;align-items:center;gap:3px}
+  .st{display:inline-flex;flex-direction:column;align-items:center;font-size:19px;line-height:1.05}
+  .st b{font-size:10px;color:var(--muted)}
+  .st.cook{background:#ffe8c2;border-radius:8px;padding:2px 4px}
+  .st.cook b{color:#c2410c}
+  .rc.locked{background:repeating-linear-gradient(45deg,#f6f0ff,#f6f0ff 8px,#efe6ff 8px,#efe6ff 16px);border-color:#d8c6f5}
+  .rc.locked .steps{font-size:14px;color:#8f5bd6;font-weight:700}
+  .rc.secret:not(.locked){border-color:#c7a6f2}
+  .rc .btn{padding:6px 10px;font-size:13px;margin-top:6px;width:100%}
+  .grades{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px;font-size:12px}
+  .grades span{background:#f6efe3;border-radius:8px;padding:2px 7px;font-weight:700}
+  .reset{margin-top:10px;background:none;border:none;color:var(--muted);font-size:12px;text-decoration:underline}
+
+  /* 오버레이 */
+  .ov{position:fixed;inset:0;background:rgba(40,25,10,.55);display:flex;align-items:center;justify-content:center;z-index:50}
+  .ov.hide{display:none}
+  .box{background:#fff;border-radius:22px;padding:20px 24px;text-align:center;max-width:440px;width:94%;
+    box-shadow:0 10px 40px rgba(0,0,0,.3);animation:pop .25s}
+  .box h2{margin:0 0 4px}
+  .grade{font-size:84px;font-weight:900;line-height:1;margin:6px 0;letter-spacing:-2px}
+  .g-SSS{background:linear-gradient(90deg,#ff3d6e,#ff9f1c,#ffe14d,#2fb36b,#2f8fe0,#8f5bd6);
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:glow 1s infinite alternate}
+  .g-SS{color:#e0a800} .g-S{color:#ff7a1c} .g-A{color:#2fb36b} .g-B{color:#2f8fe0} .g-C{color:#9a7cc4} .g-D{color:#8a8a8a}
+  @keyframes glow{to{filter:drop-shadow(0 0 10px #ffd34d)}}
+  .breakdown{font-size:13px;color:var(--muted);margin:8px 0;line-height:1.7}
+  .earn{font-size:22px;font-weight:900;color:#b7791f}
+  .choices{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3a2a1a;color:#fff;
+    padding:10px 18px;border-radius:999px;font-weight:700;z-index:60;opacity:0;transition:opacity .3s;pointer-events:none}
+  .toast.show{opacity:1}
+
+  /* ===== 미니게임 공통 ===== */
+  .mgHelp{font-size:14px;color:var(--muted);font-weight:700}
+  .mstage{position:relative;width:340px;max-width:100%;height:210px;margin:10px auto;border-radius:18px;background:#fff3dc;
+    overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+  .mstage .it{font-size:26px;display:inline-block}
+  .mgBtn{font-size:19px;padding:13px 30px;background:var(--orange)}
+  .pop-t{position:absolute;left:50%;top:38%;font-weight:900;font-size:26px;color:#fff;white-space:nowrap;
+    text-shadow:0 2px 0 #c2410c,0 -1px 0 #c2410c,1px 0 0 #c2410c,-1px 0 0 #c2410c;animation:popup .8s forwards;pointer-events:none;z-index:9}
+  @keyframes popup{from{transform:translate(-50%,-20%) scale(.5);opacity:1}to{transform:translate(-50%,-140%) scale(1.2);opacity:0}}
+  .mt{position:absolute;left:10px;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;z-index:4}
+  .mt .bar{width:110px;height:11px;background:#e9e0d2;border-radius:6px;overflow:hidden}
+  .mt i{display:block;height:100%;width:0}
+  .cm{position:absolute;left:22px;right:22px;top:10px;height:16px;border-radius:8px;z-index:4;
+    background:linear-gradient(90deg,#fff8e0 0%,#ffe08a 40%,#f0a020 62%,#b5651d 76%,#5a2d0c 90%,#1a0a00 100%)}
+  .cm.bm{background:#e9e0d2;overflow:visible}
+  .cm.bm > i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#b8e6ff,#ff9ec4)}
+  .cm-zone{position:absolute;top:-4px;bottom:-4px;border:3px solid #2fb36b;border-radius:6px;background:rgba(47,179,107,.15)}
+  .cm-mk{position:absolute;top:-6px;width:5px;height:28px;background:#3a2a1a;margin-left:-2.5px;border-radius:3px}
+  .cm-l,.cm-r{position:absolute;top:18px;font-size:10px;font-weight:800;color:var(--muted)}
+  .cm-l{left:0} .cm-r{right:0}
+  .flames{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:24px;letter-spacing:6px;animation:flick .15s infinite alternate}
+  @keyframes flick{to{transform:scaleY(1.2) translateY(-2px);opacity:.8}}
+
+  /* 깨기 */
+  .cr-bowl{position:absolute;left:calc(50% - 85px);bottom:0;width:170px;height:58px;background:#dfe7f1;border-radius:0 0 85px 85px}
+  .cr-rim{position:absolute;left:calc(50% - 95px);width:190px;bottom:56px;height:9px;background:#b9c6d6;border-radius:5px}
+  .cr-egg{position:absolute;left:calc(50% - 35px);top:6px;width:70px;height:70px;font-size:62px;line-height:70px;text-align:center}
+  .crk{position:absolute;inset:0;pointer-events:none}
+  .crk path{stroke:#4a2a10;stroke-width:3;fill:none;stroke-linecap:round;opacity:0}
+  .c1 .k1,.c2 .k1,.c2 .k2{opacity:1}
+  /* 썰기 */
+  .sl-board{position:absolute;left:30px;right:30px;bottom:18px;height:88px;background:#d9a066;border-radius:14px;border-bottom:8px solid #b07a43}
+  .sl-food{position:absolute;left:0;right:0;bottom:24px;text-align:center;font-size:104px;line-height:1}
+  .sl-food.pieces{font-size:52px;display:flex;justify-content:center;gap:10px;bottom:40px}
+  .sl-food.pieces span:nth-child(odd){transform:rotate(-14deg)}
+  .sl-line{position:absolute;bottom:22px;height:110px;border-left:3px dashed rgba(60,30,10,.6);margin-left:-1.5px;z-index:2}
+  .sl-line.cut{border-left:4px solid #fff;box-shadow:0 0 6px #fff}
+  .sl-guide{position:absolute;top:58px;height:130px;border-left:2px solid rgba(230,59,46,.7);z-index:3}
+  .sl-knife{position:absolute;top:4px;font-size:50px;margin-left:-38px;transform-origin:70% 80%;z-index:4}
+  .sl-knife.chop{animation:chop1 .18s}
+  @keyframes chop1{50%{transform:translateY(42px) rotate(12deg)}}
+  /* 붓기 */
+  .po-cup{position:absolute;left:calc(50% - 60px);bottom:14px;width:120px;height:146px;border:5px solid #8cc8ee;border-top:none;
+    border-radius:0 0 22px 22px;background:rgba(200,235,255,.35);overflow:hidden;z-index:2}
+  .po-liq{position:absolute;left:0;right:0;bottom:0;height:0}
+  .po-band{position:absolute;left:0;right:0;border-top:3px dashed #2fb36b;border-bottom:3px dashed #2fb36b;background:rgba(47,179,107,.15);z-index:3}
+  .po-bottle{position:absolute;left:calc(50% + 20px);top:0;font-size:46px;transition:transform .2s;transform-origin:30% 80%;z-index:3}
+  .pouring .po-bottle{transform:rotate(-70deg)}
+  .po-stream{position:absolute;left:calc(50% + 2px);top:34px;width:9px;bottom:16px;border-radius:5px;opacity:0;z-index:1}
+  .pouring .po-stream{opacity:1}
+  .po-txt{position:absolute;right:16px;top:12px;font-size:22px;font-weight:900}
+  /* 볶기 */
+  .st-wrap{position:absolute;left:calc(50% - 125px);width:220px;bottom:46px}
+  .st-pan{height:60px;background:#3b3b3b;border-radius:0 0 110px 110px;display:flex;justify-content:center;gap:2px;padding-top:2px}
+  .st-pan.hop .it{animation:hop1 .28s}
+  @keyframes hop1{50%{transform:translateY(-24px) rotate(120deg)}}
+  .st-handle{position:absolute;right:-58px;top:6px;width:62px;height:11px;background:#7a4a24;border-radius:6px}
+  .st-spat{position:absolute;top:58px;left:30%;font-size:44px;transition:left .12s;z-index:3}
+  .st-smoke{position:absolute;left:0;right:0;top:46px;text-align:center;font-size:40px;opacity:0;z-index:4}
+  /* 튀기기 */
+  .pot{position:absolute;left:calc(50% - 92px);width:184px;bottom:40px;height:96px;background:#9aa3ad;
+    border-radius:8px 8px 30px 30px;border:5px solid #7d858e;overflow:hidden}
+  .oil{position:absolute;left:0;right:0;bottom:0;height:66%;background:linear-gradient(#ffd45c,#f0a020);
+    display:flex;align-items:center;justify-content:center;gap:2px}
+  .oil .it{animation:fryb .4s infinite alternate}
+  @keyframes fryb{to{transform:translateY(4px) rotate(10deg)}}
+  .bub{position:absolute;bottom:-10px;width:10px;height:10px;border-radius:50%;border:2px solid #fff6c8;animation:rise .9s infinite linear}
+  @keyframes rise{to{transform:translateY(-70px) scale(1.4);opacity:0}}
+  /* 굽기 */
+  .oven{position:absolute;left:calc(50% - 95px);width:190px;bottom:6px;background:#c0503a;border-radius:16px;padding:10px 12px}
+  .win{height:96px;border-radius:12px;background:#3a1a10;border:4px solid #8a3020;position:relative;overflow:hidden;animation:heat .9s infinite alternate}
+  @keyframes heat{to{background:#7a2e10;box-shadow:inset 0 0 34px #ffa53c}}
+  .tray{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:center;gap:2px;border-bottom:4px solid #aaa}
+  .tray.flip{animation:flipA .45s}
+  @keyframes flipA{50%{transform:translateY(-26px) rotateX(180deg)}}
+  .bk-side{color:#ffe0a0;font-weight:800;font-size:13px;text-align:center;margin-top:7px}
+  /* 갈기 */
+  .blender{position:absolute;left:calc(50% - 52px);width:104px;bottom:8px}
+  .blender.on{animation:vib .06s infinite}
+  @keyframes vib{50%{transform:translateX(2px)}}
+  .lid{height:10px;background:#555;border-radius:6px 6px 0 0;margin:0 10px}
+  .jar{height:100px;background:rgba(160,220,255,.55);border:3px solid #8cc8ee;border-top:none;border-radius:0 0 16px 16px;
+    margin:0 4px;overflow:hidden;position:relative}
+  .swirl{position:absolute;inset:4px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+    animation:spin .45s linear infinite;animation-play-state:paused}
+  .blender.on .swirl{animation-play-state:running}
+  .swirl .it{font-size:22px}
+  .gr-mix{position:absolute;inset:0;background:linear-gradient(#ffe3b3,#ffb3c7);opacity:0}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .base{height:32px;background:#e63b2e;border-radius:8px;margin-top:-2px;position:relative}
+  .base span{position:absolute;left:50%;top:9px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#777}
+  .blender.on .base span{background:#7ef08a;box-shadow:0 0 8px #7ef08a}
+
+  /* ===== VIP 손님 ===== */
+  .carpet{position:absolute;left:0;bottom:44px;width:250px;height:16px;z-index:1;
+    background:repeating-linear-gradient(90deg,#e05561 0 20px,#d24452 20px 40px);border:2px solid #4b3b36;border-left:none;
+    border-radius:0 8px 8px 0;transform:scaleX(0);transform-origin:left;transition:transform .6s}
+  .scene.vip{box-shadow:inset 0 0 45px rgba(255,200,60,.6)}
+  .scene.vip .carpet{transform:scaleX(1)}
+  .vipBanner{position:absolute;top:112px;left:0;right:0;text-align:center;z-index:6;pointer-events:none;opacity:0}
+  .vipBanner.show{animation:vipB 2.6s forwards}
+  .vipBanner span{display:inline-block;background:linear-gradient(90deg,#ffe27a,#ffb347,#ffe27a);color:#5a3a00;font-weight:900;font-size:24px;
+    padding:8px 26px;border-radius:999px;border:2.5px solid #4b3b36;box-shadow:0 0 26px rgba(255,200,60,.85)}
+  @keyframes vipB{0%{opacity:0;transform:translateX(-100%)}15%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateX(100%)}}
+  .cust .spark{display:none;position:absolute;font-size:20px;animation:twinkle 1s infinite alternate;z-index:3}
+  .cust.vip .spark{display:block}
+  .spark.s1{left:-6px;top:30px} .spark.s2{right:-2px;top:6px;animation-delay:.3s} .spark.s3{right:-8px;top:90px;animation-delay:.6s}
+  @keyframes twinkle{from{transform:scale(.6) rotate(0);opacity:.5}to{transform:scale(1.15) rotate(25deg);opacity:1}}
+  .bubble.vip{border:3px solid #f5c542;box-shadow:0 0 18px rgba(255,200,60,.75)}
+  .tag.viptag{background:linear-gradient(90deg,#f5c542,#ff9f1c)}
+
+  /* ===== 비밀 레시피 개봉 연출 ===== */
+  .uk{background:radial-gradient(circle at 50% 45%,#5b3a8c 0%,#241238 72%);overflow:hidden}
+  .uk-rays{position:absolute;left:50%;top:45%;width:1600px;height:1600px;margin:-800px 0 0 -800px;border-radius:50%;
+    background:repeating-conic-gradient(rgba(255,230,140,.2) 0 10deg,transparent 10deg 20deg);opacity:0;transition:opacity .6s;
+    animation:spinR 14s linear infinite;pointer-events:none}
+  .uk.open .uk-rays{opacity:1}
+  @keyframes spinR{to{transform:rotate(360deg)}}
+  .uk-stage{position:relative;text-align:center;color:#fff;z-index:2;width:min(480px,92%)}
+  .gone{display:none!important}
+  .uk-hint{font-weight:800;font-size:19px;margin-bottom:6px;animation:bob 1s infinite}
+  .uk-sub{font-size:14px;opacity:.8;margin-bottom:14px}
+  .uk-chest{position:relative;display:inline-block;cursor:pointer;animation:wob 1.1s ease-in-out infinite;user-select:none;-webkit-user-select:none}
+  .uk-scroll{font-size:130px;line-height:1.1;filter:drop-shadow(0 0 14px rgba(255,215,100,.45));transition:filter .2s}
+  .uk-chest.c1 .uk-scroll{filter:drop-shadow(0 0 26px rgba(255,215,100,.75))}
+  .uk-chest.c2 .uk-scroll{filter:drop-shadow(0 0 40px rgba(255,235,140,1))}
+  .uk-chest.c2{animation-duration:.25s}
+  .uk-lock{position:absolute;left:50%;top:50%;font-size:58px;transform:translate(-50%,-35%)}
+  .uk-lock.hit{animation:lockHit .25s}
+  .uk-lock.fly{animation:lockFly .7s forwards}
+  @keyframes lockHit{25%{transform:translate(-62%,-35%) rotate(-18deg) scale(1.15)}75%{transform:translate(-38%,-35%) rotate(18deg) scale(1.15)}}
+  @keyframes lockFly{to{transform:translate(160%,-320%) rotate(600deg);opacity:0}}
+  @keyframes wob{50%{transform:rotate(-3deg) scale(1.03)}}
+  .uk-taps{font-size:24px;letter-spacing:8px;margin-top:6px;color:#ffd84d}
+  .flash{position:fixed;inset:0;background:#fff;z-index:70;pointer-events:none;animation:flashA .65s forwards}
+  @keyframes flashA{from{opacity:1}to{opacity:0}}
+  .uk-title{font-size:28px;font-weight:900;color:#ffe680;text-shadow:0 3px 0 #8f5bd6;animation:pop .4s}
+  .uk-dish{font-size:112px;line-height:1.15;animation:dishIn .9s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 0 26px rgba(255,230,120,.95))}
+  @keyframes dishIn{from{transform:scale(0) rotate(-200deg)}to{transform:scale(1) rotate(0)}}
+  .uk-name{font-size:25px;font-weight:900;min-height:34px}
+  .uk-steps{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0}
+  .uk-steps .st{background:#fff;color:var(--ink);border-radius:10px;padding:4px 7px;opacity:0;animation:stepIn .35s forwards}
+  .uk-price{color:#ffe680;font-weight:800;margin-bottom:6px;opacity:0;animation:stepIn .4s forwards}
+  @keyframes stepIn{from{opacity:0;transform:translateY(14px) scale(.6)}to{opacity:1;transform:none}}
+  .uk-chef .parrot{width:96px;height:120px;animation:jump .4s ease-in-out infinite}
+  .conf{position:fixed;top:-30px;z-index:1;font-size:22px;animation:fall linear forwards;pointer-events:none}
+  .conf.piece{width:9px;height:15px;border-radius:2px}
+  @keyframes fall{to{transform:translateY(112vh) rotate(760deg)}}
+  .rc.just{animation:justGlow .8s 5}
+  @keyframes justGlow{50%{box-shadow:0 0 0 5px rgba(143,91,214,.45);background:#f6efff}}
+</style>
+</head>
+<body>
+<!-- 손그림처럼 선을 살짝 삐뚤게 만드는 필터 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="sketch" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7"/>
+    <feDisplacementMap in="SourceGraphic" scale="2.4"/>
+  </filter>
+</svg>
+
+<header>
+  <h1>🦜 앵무새 셰프의 열대 식당</h1>
+  <div class="stats">
+    <div class="stat">💰 <span id="money">0</span>원</div>
+    <div class="stat">🍽️ 손님 <span id="served">0</span>명</div>
+    <div class="stat">🔥 콤보 <span id="combo">0</span></div>
+    <div class="stat">👑 VIP <span id="vipCount">0</span>명</div>
+  </div>
+</header>
+
+<div class="howto">
+  <b>사용법</b> ① 손님이 주문한 메뉴를 오른쪽 <b>📖레시피북</b>에서 찾아요 →
+  ② 적힌 <b>순서대로</b> 한 단계씩 직접 요리해요: <b>재료</b>를 누르면 손질(💥깨기 🔪썰기 🫗붓기 ✋넣기), <b>조리 버튼</b>으로 🥘볶기 🍤튀기기 🔥굽기 🌀갈기 →
+  ③ 단계마다 <b>미니게임</b>이 나와요. 화면 안내대로 <b>타이밍 맞춰 누르기 · 꾹 누르기 · 연타</b>! (스페이스바도 돼요) →
+  ④ <b>🍽️내놓기</b>! 순서·솜씨·속도로 <b>SSS</b>~D 등급과 돈을 받고, 돈으로 <b>🔒비밀 레시피</b>를 열어요.
+</div>
+
+<main>
+  <section>
+    <div class="scene">
+      <div class="bubble" id="bubble"></div>
+      <div class="carpet"></div>
+      <div class="vipBanner" id="vipBanner"><span>✨ 👑 VIP 손님 등장! ✨</span></div>
+      <div class="cust out" id="cust"><div id="custSvg"></div><span class="mad">💦</span>
+        <span class="spark s1">✨</span><span class="spark s2">✨</span><span class="spark s3">🌟</span><div class="name" id="custName"></div></div>
+      <div class="chefSay" id="chefSay"></div>
+      <div class="chef" id="chef"><div class="tool" id="tool"></div><div id="chefSvg"></div><div class="name">나 (셰프 파롯)</div></div>
+      <div class="counter"><span>TROPICAL KITCHEN</span></div>
+    </div>
+
+    <div class="bench">
+      <h3>🍳 조리대 <span style="font-size:12px;color:var(--muted);font-weight:600">— 내가 한 단계가 순서대로 쌓여요</span></h3>
+      <div class="plateRow">
+        <div class="plate" id="plate"></div>
+        <div class="actions">
+          <button class="btn b-gray" id="btnUndo">↩ 한 단계 취소</button>
+          <button class="btn b-gray" id="btnClear">🗑️ 처음부터</button>
+          <button class="btn b-green" id="btnServe">🍽️ 내놓기</button>
+        </div>
+      </div>
+      <div class="methods" id="methods"><span class="lbl">조리 :</span></div>
+      <div class="sectionLbl">재료 <span>— 누르면 손질해서 넣어요 (아이콘 = 할 수 있는 손질)</span></div>
+      <div class="ings" id="ings"></div>
+    </div>
+  </section>
+
+  <aside class="book">
+    <h3>📖 레시피북 <span class="secretCount" id="secretCount"></span></h3>
+    <div class="sub">왼쪽부터 <b>순서대로</b>! 재료 아래 글자는 손질법, 주황 칸은 조리법이에요. 주문 중인 메뉴는 주황색 테두리예요.</div>
+    <div id="book"></div>
+    <div class="grades" id="grades"></div>
+    <button class="reset" id="btnReset">처음부터 다시 하기 (저장 기록 삭제)</button>
+  </aside>
+</main>
+
+<!-- 시작 화면 -->
+<div class="ov" id="startOv">
+  <div class="box">
+    <div id="startChef"></div>
+    <h2>앵무새 셰프의 열대 식당</h2>
+    <p style="line-height:1.6;font-size:15px">당신은 열대 섬의 <b>앵무새 셰프</b>!<br>
+      계란을 <b>깨고</b>, 과일을 <b>썰고</b>, 팬에 <b>볶고</b>, 기름에 <b>튀기고</b>,<br>오븐에 <b>굽고</b>, 믹서로 <b>갈아서</b> 손님을 행복하게 해 주세요.<br>
+      돈을 모아 <b>🔒비밀 레시피</b>를 개봉하고 <b>SSS 등급</b>에 도전!</p>
+    <button class="btn b-green" id="btnStart" style="font-size:18px;padding:12px 28px">🦜 영업 시작!</button>
+  </div>
+</div>
+
+<!-- 손질 방법 고르기 -->
+<div class="ov hide" id="choiceOv">
+  <div class="box">
+    <h2 id="chTitle"></h2>
+    <div class="choices" id="chBtns"></div>
+  </div>
+</div>
+
+<!-- 미니게임 -->
+<div class="ov hide" id="mgOv">
+  <div class="box">
+    <h2 id="mgTitle"></h2>
+    <div class="mgHelp" id="mgHelp"></div>
+    <div class="mstage" id="mgStage"></div>
+    <button class="btn mgBtn" id="mgBtn"></button>
+  </div>
+</div>
+
+<!-- 결과 -->
+<div class="ov hide" id="resOv">
+  <div class="box">
+    <div id="resTitle" style="font-weight:800"></div>
+    <div class="grade" id="resGrade"></div>
+    <div id="resLine" style="font-weight:700;font-size:17px"></div>
+    <div class="breakdown" id="resBreak"></div>
+    <div class="earn" id="resEarn"></div>
+  </div>
+</div>
+
+<!-- 비밀 레시피 개봉 -->
+<div class="ov hide uk" id="unlockOv">
+  <div class="uk-rays"></div>
+  <div id="ukConf"></div>
+  <div class="uk-stage">
+    <div id="ukP1">
+      <div class="uk-hint">🔐 자물쇠를 톡톡! 3번 눌러 열어요</div>
+      <div class="uk-sub">(스페이스바도 돼요)</div>
+      <div class="uk-chest" id="ukChest"><div class="uk-scroll">📜</div><div class="uk-lock" id="ukLock">🔒</div></div>
+      <div class="uk-taps" id="ukTaps">○○○</div>
+    </div>
+    <div id="ukP2" class="gone">
+      <div class="uk-title">🎉 비밀 레시피 개봉! 🎉</div>
+      <div class="uk-dish" id="ukDish"></div>
+      <div class="uk-name" id="ukName"></div>
+      <div class="uk-steps" id="ukSteps"></div>
+      <div class="uk-price" id="ukPrice"></div>
+      <div class="uk-chef" id="ukChef"></div>
+      <button class="btn b-purple" id="btnUnlockOk" style="font-size:17px;padding:11px 26px">주방으로! 🍳</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 데이터 ================= */
+const ING = {
+  egg:{e:'🥚',n:'계란',p:['crack']},       coco:{e:'🥥',n:'코코넛',p:['crack']},
+  apple:{e:'🍎',n:'사과',p:['slice','put']}, banana:{e:'🍌',n:'바나나',p:['slice','put']},
+  mango:{e:'🥭',n:'망고',p:['slice','put']}, kiwi:{e:'🥝',n:'키위',p:['slice','put']},
+  straw:{e:'🍓',n:'딸기',p:['slice','put']}, carrot:{e:'🥕',n:'당근',p:['slice','put']},
+  chili:{e:'🌶️',n:'고추',p:['slice','put']}, bread:{e:'🍞',n:'빵',p:['slice','put']},
+  grape:{e:'🍇',n:'포도',p:['put']}, corn:{e:'🌽',n:'옥수수',p:['put']}, seed:{e:'🌻',n:'해바라기씨',p:['put']},
+  rice:{e:'🍚',n:'밥',p:['put']}, ice:{e:'🧊',n:'얼음',p:['put']}, flour:{e:'🌾',n:'밀가루',p:['put']},
+  milk:{e:'🥛',n:'우유',p:['pour'],c:'#fffdf5'}, honey:{e:'🍯',n:'꿀',p:['pour'],c:'#f5b52e'},
+  lemon:{e:'🍋',n:'레몬',p:['slice','put']}, cheese:{e:'🧀',n:'치즈',p:['slice','put']},
+  peanut:{e:'🥜',n:'땅콩',p:['put']}, choco:{e:'🍫',n:'초콜릿',p:['pour'],c:'#6b3a1e'}
+};
+const ACTS = {
+  crack:{icon:'💥', name:'깨기'},
+  slice:{icon:'🔪', name:'썰기'},
+  pour: {icon:'🫗', name:'붓기'},
+  put:  {icon:'✋', name:'넣기'},
+  stir: {icon:'🥘', name:'볶기',   verb:'달달 볶아서', cook:true},
+  fry:  {icon:'🍤', name:'튀기기', verb:'바삭하게 튀겨서', cook:true},
+  bake: {icon:'🔥', name:'굽기',   verb:'노릇노릇 구워서', cook:true},
+  grind:{icon:'🌀', name:'갈기',   verb:'곱게 갈아서', cook:true}
+};
+const RECIPES = [
+  {id:'egg',    name:'계란 후라이',          emoji:'🍳', type:'food',  price:25, steps:['crack:egg','stir']},
+  {id:'mango',  name:'망고 주스',            emoji:'🥤', type:'drink', price:30, steps:['slice:mango','put:ice','grind']},
+  {id:'salad',  name:'열대 과일 샐러드',     emoji:'🥗', type:'food',  price:35, steps:['slice:apple','slice:banana','put:grape','pour:honey']},
+  {id:'bmilk',  name:'바나나 우유',          emoji:'🥛', type:'drink', price:30, steps:['slice:banana','pour:milk','grind']},
+  {id:'toast',  name:'해바라기씨 꿀 토스트', emoji:'🍞', type:'food',  price:35, steps:['slice:bread','put:seed','bake','pour:honey']},
+  {id:'rice',   name:'계란 옥수수 볶음밥',   emoji:'🍛', type:'food',  price:45, steps:['crack:egg','put:rice','put:corn','slice:carrot','stir']},
+  {id:'fritter',name:'바삭 옥수수 튀김',     emoji:'🌽', type:'food',  price:40, steps:['put:flour','crack:egg','put:corn','fry']},
+  {id:'lemon',  name:'새콤 레몬 꿀 에이드',  emoji:'🍋', type:'drink', price:55,  secret:true, cost:60,  hint:'새콤달콤 첫 번째 비밀',
+   steps:['slice:lemon','pour:honey','put:ice','grind']},
+  {id:'coco',   name:'코코넛 구름 스무디',   emoji:'🥥', type:'drink', price:75,  secret:true, cost:100, hint:'구름처럼 폭신한 음료',
+   steps:['crack:coco','slice:banana','pour:milk','put:ice','grind']},
+  {id:'skewer', name:'불꽃 고추 튀김꼬치',   emoji:'🍢', type:'food',  price:85,  secret:true, cost:150, hint:'앵무새는 매운 걸 좋아해!',
+   steps:['slice:chili','slice:carrot','put:corn','put:flour','fry']},
+  {id:'cookie', name:'고소한 땅콩 쿠키',     emoji:'🍪', type:'food',  price:95,  secret:true, cost:200, hint:'앵무새들이 줄 서는 간식',
+   steps:['put:flour','crack:egg','put:peanut','bake']},
+  {id:'omelet', name:'치즈 듬뿍 오믈렛',     emoji:'🧀', type:'food',  price:105, secret:true, cost:230, hint:'계란이 두 번 들어가요',
+   steps:['crack:egg','crack:egg','slice:cheese','pour:milk','stir']},
+  {id:'parfait',name:'무지개 깃털 파르페',   emoji:'🍨', type:'food',  price:110, secret:true, cost:280, hint:'일곱 빛깔 디저트',
+   steps:['slice:straw','slice:mango','slice:kiwi','pour:milk','pour:honey']},
+  {id:'chocob', name:'초코 바나나 튀김',     emoji:'🍫', type:'food',  price:130, secret:true, cost:350, hint:'바삭한 튀김 위에 달콤한 비밀',
+   steps:['slice:banana','put:flour','crack:egg','fry','pour:choco']},
+  {id:'cake',   name:'황금 해바라기 케이크', emoji:'🎂', type:'food',  price:150, secret:true, cost:450, hint:'셰프 가문 대대로 내려온 맛',
+   steps:['put:flour','crack:egg','pour:milk','bake','slice:straw','pour:honey']},
+  {id:'pizza',  name:'불꽃 치즈 피자',       emoji:'🍕', type:'food',  price:165, secret:true, cost:520, hint:'치즈가 쭉— 늘어나요',
+   steps:['put:flour','pour:milk','slice:cheese','slice:chili','put:corn','bake']},
+  {id:'bingsu', name:'열대 무지개 빙수',     emoji:'🍧', type:'drink', price:185, secret:true, cost:600, hint:'얼음을 갈아 만드는 여름의 맛',
+   steps:['put:ice','grind','slice:mango','slice:kiwi','slice:straw','pour:milk']},
+  {id:'legend', name:'전설의 무지개 에이드', emoji:'🍹', type:'drink', price:210, secret:true, cost:700, hint:'섬의 전설로 전해지는 음료',
+   steps:['slice:kiwi','slice:mango','slice:straw','crack:coco','pour:honey','put:ice','grind']},
+  {id:'feast',  name:'황금 앵무 왕의 만찬',  emoji:'👑', type:'food',  price:380, secret:true, cost:1500, hint:'최고의 셰프만 만들 수 있는 요리',
+   steps:['crack:egg','put:rice','slice:carrot','slice:cheese','stir','put:seed','pour:honey','bake']}
+];
+const GRADES = [['SSS',96,2.2],['SS',90,1.8],['S',82,1.5],['A',70,1.2],['B',55,1.0],['C',40,0.6],['D',0,0.25]];
+const CUST_LINE = {SSS:'이건 예술이야! 깃털이 떨려! 🤩', SS:'최고야! 또 올게! 😍', S:'정말 맛있어요! 😋',
+  A:'맛있네요! 😊', B:'음, 괜찮아요. 🙂', C:'조금 아쉬워요… 😕', D:'이게 뭐야?! 😖'};
+const CHEF_LINE = {SSS:'역시 나야! 전설의 셰프! ✨', SS:'오늘 깃털 컨디션 최고!', S:'좋았어!', A:'괜찮았어!',
+  B:'다음엔 더 잘할 수 있어.', C:'으음… 레시피를 다시 보자.', D:'꽥! 실수했다…'};
+const CUSTOMERS = [
+  {name:'하늘',  head:'#7fa6cc', body:'#cdd1dc', wing:'#a9b4c8', beak:'#e8a86b'},
+  {name:'노랑이',head:'#fff4b0', body:'#ffe45e', wing:'#f7d23c', beak:'#b98559', crest:true},
+  {name:'솜사탕',head:'#fff3c4', body:'#ecebe6', wing:'#cfcbc2', beak:'#c9b8a0', blush:'#ffae6b', crest:true},
+  {name:'민트',  head:'#93d4bd', body:'#d9f2e6', wing:'#b4e2cf', beak:'#e8a86b'},
+  {name:'복숭아',head:'#ffb3c1', body:'#ffe2e7', wing:'#ffc9d3', beak:'#e88a6b'},
+  {name:'보라',  head:'#b8a5e3', body:'#e6ddf7', wing:'#cbbcee', beak:'#efc46a'},
+  {name:'귤',    head:'#ffbf7a', body:'#c4e59a', wing:'#a7d47a', beak:'#7a6152'}
+];
+const CHEF = {head:'#86cf96', body:'#e4f5da', wing:'#b6e3b5', beak:'#f2b066'};
+const VIPS = [
+  {name:'황금 공작 앵무', head:'#ffd96b', body:'#fff1b8', wing:'#f5c542', beak:'#c98a5a'},
+  {name:'무지개 백작',    head:'#ff9fb2', body:'#b8e6ff', wing:'#c7b3ff', beak:'#f2b066'},
+  {name:'다이아 여왕',    head:'#c9f0ff', body:'#f4f8ff', wing:'#a8d8f0', beak:'#e8a86b', blush:'#ffb3d1'},
+  {name:'루비 대공',      head:'#ff8a8a', body:'#ffe0d0', wing:'#ffb08a', beak:'#7a6152'}
+];
+
+/* ================= 귀여운 앵무새 그림 ================= */
+/* 손그림 낙서 느낌: 통통한 달걀 몸 + 삐뚤한 갈색 선 + 점 눈 + 볼터치 + 깃털 낙서 */
+let PID = 0;
+function parrot(p, o={}){
+  const mood = o.mood || 'normal', L = '#4b3b36', cid = 'pc' + (++PID);
+  const BODY = 'M60 16 C90 16 104 50 104 88 C104 124 86 140 60 140 C34 140 16 124 16 88 C16 50 30 16 60 16 Z';
+  const eyes = mood==='happy'
+    ? `<path d="M41 55 q5 -7 10 0 M69 55 q5 -7 10 0" stroke="${L}" stroke-width="2.6" fill="none"/>`
+    : `<g class="eyes"><circle cx="46" cy="53" r="3.8" fill="${L}"/><circle cx="74" cy="53" r="3.8" fill="${L}"/>
+       <circle cx="47.3" cy="51.7" r="1.2" fill="#fff"/><circle cx="75.3" cy="51.7" r="1.2" fill="#fff"/></g>`;
+  const brows = mood==='angry'
+    ? `<path d="M38 43 l11 5 M82 43 l-11 5" stroke="${L}" stroke-width="2.4"/>
+       <path d="M92 26 l7 7 M99 26 l-7 7" stroke="#e86a6a" stroke-width="2.4"/>` : '';
+  const crown = o.crown ? `<g stroke="${L}" stroke-width="2">
+      <path d="M40 25 L42 6 L51 15 L60 0 L69 15 L78 6 L80 25 Z" fill="#ffd84d"/>
+      <circle cx="60" cy="17" r="3.2" fill="#ff6b8a"/><circle cx="48" cy="20" r="2.3" fill="#7fd3ff"/><circle cx="72" cy="20" r="2.3" fill="#7fd3ff"/></g>` : '';
+  const bow = o.bow ? `<g stroke="${L}" stroke-width="1.8"><path d="M60 80 L46 72 L46 88 Z M60 80 L74 72 L74 88 Z" fill="#e05561"/>
+      <circle cx="60" cy="80" r="3.6" fill="#c23a48"/></g>` : '';
+  const crest = (p.crest && !o.hat && !o.crown)
+    ? `<path d="M55 19 C49 6 56 -2 62 2 C58 6 61 12 64 18" fill="${p.head}" stroke="${L}" stroke-width="2"/>` : '';
+  const hat = o.hat ? `<g fill="#fff" stroke="${L}" stroke-width="2">
+      <path d="M38 25 C28 22 28 8 40 9 C42 -2 58 -4 62 4 C68 -4 86 -1 82 10 C94 9 93 24 82 25 Z"/>
+      <rect x="37" y="21" width="46" height="10" rx="3"/></g>` : '';
+  const apron = o.apron ? `<path d="M39 96 Q60 90 81 96 L79 124 Q60 133 41 124 Z" fill="#fff" stroke="${L}" stroke-width="1.8"/>
+      <path d="M60 116 l-5 -5 a3.2 3.2 0 0 1 5 -4 a3.2 3.2 0 0 1 5 4 z" fill="#ff9eb0" stroke="${L}" stroke-width="1"/>` : '';
+  return `<svg viewBox="0 0 120 150" class="parrot ${mood}">
+    <defs><clipPath id="${cid}"><path d="${BODY}"/></clipPath></defs>
+    <g filter="url(#sketch)" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M72 126 L98 146 L76 141 Z" fill="${p.wing}" stroke="${L}" stroke-width="2"/>
+      <path d="M48 137 l-5 7 M48 137 l1 8 M48 137 l6 6 M72 137 l-6 6 M72 137 l-1 8 M72 137 l5 7" stroke="#e39a6a" stroke-width="2.6" fill="none"/>
+      ${crest}
+      <path d="${BODY}" fill="${p.body}"/>
+      <g clip-path="url(#${cid})">
+        <path d="M0 0 H120 V74 Q109 65 98 74 Q86 64 74 74 Q60 64 46 74 Q34 64 22 74 Q11 65 0 74 Z" fill="${p.head}"/>
+        <path d="M43 90 q4 3 8 0 M58 98 q4 3 8 0 M43 107 q4 3 8 0 M68 86 q4 3 8 0 M70 112 q4 3 8 0 M55 120 q4 3 8 0"
+          stroke="${L}" stroke-width="1.4" fill="none" opacity=".45"/>
+      </g>
+      <g class="wl"><path d="M22 78 C10 98 14 122 34 132 C32 112 32 94 22 78 Z" fill="${p.wing}" stroke="${L}" stroke-width="2"/></g>
+      <g class="wr"><path d="M98 78 C110 98 106 122 86 132 C88 112 88 94 98 78 Z" fill="${p.wing}" stroke="${L}" stroke-width="2"/></g>
+      <path d="${BODY}" fill="none" stroke="${L}" stroke-width="2.4"/>
+      ${apron}
+      ${brows}${eyes}
+      <ellipse cx="37" cy="63" rx="5.5" ry="3.3" fill="${p.blush||'#ff9eb0'}" opacity=".8"/>
+      <ellipse cx="83" cy="63" rx="5.5" ry="3.3" fill="${p.blush||'#ff9eb0'}" opacity=".8"/>
+      <path d="M55 58 Q60 55 65 58 Q64 66 60 70 Q56 66 55 58 Z" fill="${p.beak}" stroke="${L}" stroke-width="1.8"/>
+      ${bow}${hat}${crown}
+    </g>
+  </svg>`;
+}
+
+/* ================= 상태 ================= */
+const $ = id => document.getElementById(id);
+const clamp = v => Math.max(0, Math.min(1, v));
+const avg = a => a.reduce((x,y)=>x+y,0) / a.length;
+const SAVE_KEY = 'parrotKitchen_v1';
+let S = load();
+let cur = null;      // 지금 손님 {c, r, max, left}
+let steps = [];      // 내가 한 단계들 [{a, ing, q}]
+let busy = false;    // 미니게임/결과 표시 중
+let mg = null;       // 진행 중인 미니게임
+let combo = 0;
+let lastT = performance.now();
+
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(SAVE_KEY)); if(d && typeof d.money==='number') return d; }catch(e){}
+  return {money:0, served:0, unlocked:[], grades:{}};
+}
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+const keyOf = s => s.ing ? `${s.a}:${s.ing}` : s.a;
+function stepLabel(key){ const [a,k] = key.split(':'); return k ? ING[k].e + ACTS[a].name : ACTS[a].icon + ACTS[a].name; }
+
+/* ================= 소리 ================= */
+let AC = null;
+function ac(){ return AC = AC || new (window.AudioContext||window.webkitAudioContext)(); }
+function beep(f=600, d=.08, type='sine', v=.06){
+  try{
+    const a = ac(), o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.value = f; g.gain.value = v;
+    o.connect(g); g.connect(a.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + d); o.stop(a.currentTime + d);
+  }catch(e){}
+}
+function noise(d=.1, v=.05, freq=3000){
+  try{
+    const a = ac(), len = Math.floor(a.sampleRate*d), buf = a.createBuffer(1, len, a.sampleRate), ch = buf.getChannelData(0);
+    for(let i=0;i<len;i++) ch[i] = Math.random()*2-1;
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    s.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; g.gain.value = v;
+    s.connect(f); f.connect(g); g.connect(a.destination); s.start();
+    g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + d);
+  }catch(e){}
+}
+const tune = notes => notes.forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle'), i*110));
+
+/* ================= 화면 그리기 ================= */
+function renderStats(){
+  $('money').textContent = S.money.toLocaleString();
+  $('served').textContent = S.served;
+  $('combo').textContent = combo;
+  $('vipCount').textContent = S.vip || 0;
+  $('grades').innerHTML = GRADES.map(([g])=>`<span class="g-${g==='SSS'?'SS':g}">${g} ${S.grades[g]||0}</span>`).join('');
+}
+function renderStatic(){
+  $('ings').innerHTML = Object.entries(ING).map(([k,v]) =>
+    `<button class="ing" data-k="${k}"><span class="e">${v.e}</span><span class="n">${v.n}</span><span class="a">${v.p.map(a=>ACTS[a].icon).join('')}</span></button>`).join('');
+  $('methods').insertAdjacentHTML('beforeend', Object.entries(ACTS).filter(([,a])=>a.cook).map(([k,a]) =>
+    `<button class="btn mbtn" data-m="${k}">${a.icon} ${a.name}</button>`).join(''));
+}
+function renderPlate(){
+  if(!steps.length){ $('plate').innerHTML = '<span class="empty">재료를 눌러 손질하거나, 조리 버튼으로 요리해요</span>'; return; }
+  $('plate').innerHTML = steps.map(s => s.ing
+      ? `<span class="chip">${ING[s.ing].e}<small>${ACTS[s.a].name}</small></span>`
+      : `<span class="chip cookchip">${ACTS[s.a].icon}<small>${ACTS[s.a].name}</small></span>`
+    ).join('<span class="arrow">›</span>');
+}
+function stepsHTML(r){
+  return r.steps.map(key=>{
+    const [a,k] = key.split(':');
+    return k ? `<span class="st">${ING[k].e}<b>${ACTS[a].name}</b></span>`
+             : `<span class="st cook">${ACTS[a].icon}<b>${ACTS[a].name}</b></span>`;
+  }).join('<span class="arrow">›</span>');
+}
+function renderBook(){
+  const secrets = RECIPES.filter(r=>r.secret);
+  $('secretCount').textContent = `🔑 비밀 레시피 ${secrets.filter(r=>S.unlocked.includes(r.id)).length}/${secrets.length}`;
+  $('book').innerHTML = RECIPES.map(r=>{
+    const open = !r.secret || S.unlocked.includes(r.id);
+    const now = cur && cur.r.id===r.id ? ' now' : '';
+    if(!open){
+      const can = S.money >= r.cost;
+      return `<div class="rc secret locked">
+        <div class="top"><span>🔒 비밀 레시피</span><span class="tag ${r.type}">${r.type==='food'?'음식':'음료'}</span></div>
+        <div class="steps">"${r.hint}"</div>
+        <button class="btn b-purple" data-unlock="${r.id}" ${can?'':'disabled'}>💰 ${r.cost}원으로 개봉${can?'':` (${r.cost-S.money}원 부족)`}</button>
+      </div>`;
+    }
+    return `<div class="rc${r.secret?' secret':''}${now}${r.id===justId?' just':''}">
+      <div class="top"><span>${r.emoji} ${r.name} ${r.secret?'⭐':''}</span><span class="price">기본 ${r.price}원</span></div>
+      <div class="steps">${stepsHTML(r)}</div>
+    </div>`;
+  }).join('');
+}
+function renderAll(){ renderStats(); renderPlate(); renderBook(); }
+
+let toastT;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),1700); }
+function chefSay(msg){ $('chefSay').textContent = msg; }
+function drawChef(mood){ $('chefSvg').innerHTML = parrot(CHEF, {hat:true, apron:true, mood}); }
+
+/* ================= 손님 ================= */
+function pickRecipe(){
+  const av = RECIPES.filter(r => !r.secret || S.unlocked.includes(r.id));
+  const w = av.map(r => r.secret ? 2.2 : 1);
+  let x = Math.random() * w.reduce((a,b)=>a+b,0);
+  for(let i=0;i<av.length;i++){ x -= w[i]; if(x<=0) return av[i]; }
+  return av[av.length-1];
+}
+let sinceVip = 0;
+function pickVipRecipe(){
+  const top = RECIPES.filter(r => !r.secret || S.unlocked.includes(r.id)).sort((a,b)=>b.price-a.price).slice(0,3);
+  return top[Math.floor(Math.random()*top.length)];
+}
+function newCustomer(){
+  sinceVip++;
+  const vip = S.served >= 3 && (Math.random() < .18 || sinceVip >= 8);
+  if(vip) sinceVip = 0;
+  const pool = vip ? VIPS : CUSTOMERS;
+  const c = pool[Math.floor(Math.random()*pool.length)];
+  const r = vip ? pickVipRecipe() : pickRecipe();
+  const max = (30 + r.steps.length*10) * Math.max(0.65, 1 - S.served*0.008) * (vip ? .85 : 1);
+  const opts = vip ? {crown:true, bow:true} : {};
+  cur = {c, r, max, left:max, vip, opts};
+  steps = [];
+  const ck = r.steps.find(s => ACTS[s] && ACTS[s].cook);
+  $('custSvg').innerHTML = parrot(c, opts);
+  $('custName').textContent = (vip ? '👑 ' : '손님 ') + c.name;
+  $('cust').classList.toggle('vip', vip);
+  $('bubble').classList.toggle('vip', vip);
+  document.querySelector('.scene').classList.toggle('vip', vip);
+  $('bubble').innerHTML = `${vip?'<span class="tag viptag">👑 VIP · 돈 2.5배</span> ':''}${r.secret?'<span class="tag secret">비밀 메뉴</span> ':''}<span class="tag ${r.type}">${r.type==='food'?'음식':'음료'}</span>
+    <span class="order">${r.emoji} ${r.name}</span>${ck?`<span class="how">${ACTS[ck].icon} ${ACTS[ck].verb}</span> `:''}주세요!
+    <div class="patience"><i id="pat"></i></div>`;
+  $('bubble').style.opacity = 1;
+  $('cust').classList.remove('out','hurry');
+  drawChef();
+  if(vip){
+    const b = $('vipBanner'); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+    chefSay('👑 VIP 손님이다! 실수하면 안 돼!');
+    tune([784,988,1175,1568]); setTimeout(()=>tune([1175,1568,2093]), 500);
+  } else {
+    chefSay(r.secret ? '비밀 레시피 주문이다! 실력 발휘!' : '어서 와! 레시피북 보고 바로 만들게!');
+    beep(880,.1); setTimeout(()=>beep(1100,.1),110);
+  }
+  renderAll();
+}
+function customerLeaves(){
+  $('cust').classList.add('out');
+  $('cust').classList.remove('hurry');
+  document.querySelector('.scene').classList.remove('vip');
+  $('bubble').style.opacity = 0;
+  cur = null; steps = [];
+  renderAll();
+  setTimeout(newCustomer, 1300);
+}
+
+/* ================= 재료 손질 / 조리 버튼 ================= */
+$('ings').addEventListener('click', e=>{
+  const b = e.target.closest('.ing'); if(!b || !cur || busy) return;
+  if(steps.length >= 10){ toast('조리대가 꽉 찼어요! 내놓거나 취소해요.'); return; }
+  const k = b.dataset.k, opts = ING[k].p;
+  if(opts.length === 1) doPrep(opts[0], k);
+  else{
+    $('chTitle').textContent = `${ING[k].e} ${ING[k].n}, 어떻게 할까요?`;
+    $('chBtns').innerHTML = opts.map(a=>`<button class="btn b-orange" data-a="${a}" data-k="${k}">${ACTS[a].icon} ${a==='put'?'통째로 넣기':ACTS[a].name}</button>`).join('')
+      + `<button class="btn b-gray" data-a="">취소</button>`;
+    $('choiceOv').classList.remove('hide');
+  }
+});
+$('chBtns').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  $('choiceOv').classList.add('hide');
+  if(b.dataset.a && cur && !busy) doPrep(b.dataset.a, b.dataset.k);
+});
+function doPrep(a, k){
+  if(a === 'put'){
+    steps.push({a:'put', ing:k, q:1});
+    beep(520 + steps.length*50, .07, 'square', .03);
+    chefSay(`${ING[k].e} ${ING[k].n} 넣었어!`);
+    renderPlate();
+  } else openMG(a, k);
+}
+$('methods').addEventListener('click', e=>{
+  const b = e.target.closest('[data-m]'); if(!b || !cur || busy) return;
+  if(!steps.some(s=>s.ing)){ toast('먼저 재료를 손질해서 넣어요!'); return; }
+  if(steps.length >= 10){ toast('조리대가 꽉 찼어요!'); return; }
+  openMG(b.dataset.m, null);
+});
+$('btnUndo').onclick = ()=>{ if(busy || !steps.length) return; steps.pop(); renderPlate(); };
+$('btnClear').onclick = ()=>{ if(busy) return; steps = []; renderPlate(); };
+
+/* ================= 미니게임 도우미 ================= */
+function contentsHTML(){
+  return steps.filter(s=>s.ing).slice(-6).map((s,i)=>`<span class="it" style="animation-delay:${(-i*.13).toFixed(2)}s">${ING[s.ing].e}</span>`).join('');
+}
+function popText(t){
+  const s = document.createElement('div'); s.className = 'pop-t'; s.textContent = t;
+  $('mgStage').appendChild(s); setTimeout(()=>s.remove(), 800);
+}
+function meter(label, id, color, top){
+  return `<div class="mt" style="top:${top}px"><span>${label}</span><div class="bar"><i id="${id}" style="background:${color}"></i></div></div>`;
+}
+function setW(id, pct){ const el = $(id); if(el) el.style.width = Math.min(100,pct) + '%'; }
+// 익힘 색 막대 (0~120, 초록 칸 65~85)
+function colorMeter(id){
+  return `<div class="cm"><div class="cm-zone" style="left:${65/1.2}%;width:${20/1.2}%"></div><div class="cm-mk" id="${id}"></div>
+    <span class="cm-l">덜 익음</span><span class="cm-r">탐</span></div>`;
+}
+function setMk(id, d){ const el = $(id); if(el) el.style.left = Math.min(100, d/1.2) + '%'; }
+const doneQ = d => clamp(1 - Math.abs(d-75)/28);
+function tint(id, d){
+  const el = $(id); if(!el) return;
+  const f = `sepia(${Math.min(1,d/70).toFixed(2)}) saturate(${(1+d/80).toFixed(2)}) brightness(${d>85?Math.max(.15,1-(d-85)/40).toFixed(2):1})`;
+  el.querySelectorAll('.it').forEach(it=>it.style.filter = f);
+}
+function bandQ(v, lo, hi){
+  const c = (lo+hi)/2, half = (hi-lo)/2, d = Math.abs(v-c);
+  return d <= half ? 1 - d/half*0.25 : clamp(0.75 - (d-half)/20);
+}
+
+/* ================= 미니게임 7종 ================= */
+const SL = [.38, .46, .54, .62];
+const MG = {
+  /* 💥 깨기: 그릇 테두리에 닿을 때 두 번 탁! */
+  crack:{
+    title:k=>`💥 ${ING[k].n} 깨기`, help:'그릇 테두리에 닿는 순간 탁! 두 번 쳐서 깨요', btn:'탁! 치기',
+    html:k=>`<div class="cr-bowl"></div><div class="cr-rim"></div>
+      <div class="cr-egg" id="crEgg"><span id="crE">${ING[k].e}</span><svg class="crk" viewBox="0 0 70 70">
+      <path class="k1" d="M12 30 l9 7 l7 -7 l9 8 l8 -6 l9 6"/><path class="k2" d="M14 44 l8 -5 l8 6 l8 -6 l8 5 l8 -4"/></svg></div>`,
+    init(m){ m.hits = []; m.p = 0; m.lock = 0; m.spd = 3.2 + Math.random()*.6; },
+    update(m){ if(m.done) return; m.p = (1-Math.cos(m.t*m.spd))/2; $('crEgg').style.top = (6 + m.p*80) + 'px'; },
+    down(m){
+      if(m.t < m.lock) return;
+      const q = clamp((m.p-.55)/.42); m.hits.push(q); m.lock = m.t + .25;
+      $('crEgg').classList.add('c' + m.hits.length);
+      noise(.05,.12,2500); beep(900,.04,'square',.04);
+      popText(q>.8 ? '딱!' : q>.4 ? '톡!' : '헛방…');
+      if(m.hits.length >= 2){ $('crE').textContent = m.ing==='egg' ? '🍳' : '💦'; finishMG(avg(m.hits)); }
+    }
+  },
+  /* 🔪 썰기: 빨간 선이 점선에 올 때 싹둑 ×4 */
+  slice:{
+    title:k=>`🔪 ${ING[k].n} 썰기`, help:'칼의 빨간 선이 점선에 겹칠 때 싹둑! (4번)', btn:'싹둑!',
+    html:k=>`<div class="sl-board"></div><div class="sl-food" id="slFood">${ING[k].e}</div>
+      ${SL.map((x,i)=>`<div class="sl-line" id="sl${i}" style="left:${x*100}%"></div>`).join('')}
+      <div class="sl-guide" id="slG"></div><div class="sl-knife" id="slK">🔪</div>`,
+    init(m){ m.cut = SL.map(()=>false); m.qs = []; m.x = .28; m.lock = 0; m.spd = 2 + Math.random()*.5; },
+    update(m){ if(m.done) return; m.x = .28 + .44*(1-Math.cos(m.t*m.spd))/2; $('slK').style.left = $('slG').style.left = (m.x*100)+'%'; },
+    down(m){
+      if(m.t < m.lock) return;
+      let bi = -1, bd = 9;
+      SL.forEach((x,i)=>{ if(!m.cut[i] && Math.abs(x-m.x) < bd){ bd = Math.abs(x-m.x); bi = i; } });
+      m.cut[bi] = true; m.lock = m.t + .18;
+      const q = clamp(1 - bd/.06); m.qs.push(q);
+      $('sl'+bi).classList.add('cut');
+      const k = $('slK'); k.classList.remove('chop'); void k.offsetWidth; k.classList.add('chop');
+      noise(.06,.1,3500); beep(1500,.04,'square',.03);
+      popText(q>.8 ? '싹둑!' : q>.4 ? '삐뚤…' : '엉망!');
+      if(m.qs.length === SL.length){
+        const f = $('slFood'); f.classList.add('pieces'); f.innerHTML = `<span>${ING[m.ing].e}</span>`.repeat(4);
+        finishMG(avg(m.qs));
+      }
+    }
+  },
+  /* 🫗 붓기: 꾹 눌러 붓다가 초록 칸에서 떼기 */
+  pour:{
+    title:k=>`🫗 ${ING[k].n} 붓기`, help:'버튼을 꾹 누르고 있다가, 초록 칸에 차면 손을 떼요', btn:'꾹 누르기',
+    html:k=>`<div class="po-bottle">${ING[k].e}</div><div class="po-stream" style="background:${ING[k].c}"></div>
+      <div class="po-cup"><div class="po-band" id="poBand"></div><div class="po-liq" id="poL" style="background:${ING[k].c}"></div></div>
+      <div class="po-txt" id="poT">0%</div>`,
+    init(m){ m.lvl = 0; m.hold = false; m.lo = 48 + Math.random()*18; m.hi = m.lo + 14;
+      const b = $('poBand'); b.style.bottom = m.lo + '%'; b.style.height = (m.hi-m.lo) + '%'; },
+    update(m, dt){
+      if(m.done) return;
+      if(m.hold){
+        m.lvl += 34*dt;
+        if(m.lvl >= 100){ m.lvl = 100; m.hold = false; $('mgStage').classList.remove('pouring'); finishMG(.05, '넘쳤다!'); }
+      }
+      $('poL').style.height = m.lvl + '%'; $('poT').textContent = Math.round(m.lvl) + '%';
+    },
+    down(m){ m.hold = true; $('mgStage').classList.add('pouring'); },
+    up(m){
+      if(!m.hold) return;
+      m.hold = false; $('mgStage').classList.remove('pouring');
+      if(m.lvl >= 3) finishMG(bandQ(m.lvl, m.lo, m.hi));
+    },
+    sound:{every:.22, when:m=>m.hold, play:m=>beep(260 + m.lvl*4, .08, 'sine', .05)}
+  },
+  /* 🥘 볶기: 계속 저어야 익고, 멈추면 탄다 */
+  stir:{
+    title:()=>'🥘 볶기', help:'버튼(스페이스)을 계속 연타하거나 팬 위에서 마우스를 흔들어요! 멈추면 타요', btn:'휘휘! (연타)',
+    html:()=>`${meter('익힘','stD','#2fb36b',8)}${meter('탄 정도','stB','#3a2a1a',26)}
+      <div class="st-smoke" id="stSm">💨💨</div><div class="st-spat" id="stSp">🥄</div>
+      <div class="st-wrap"><div class="st-pan" id="stPan">${contentsHTML()}</div><div class="st-handle"></div></div>
+      <div class="flames">🔥🔥🔥🔥</div>`,
+    init(m){ m.d = 0; m.b = 0; m.idle = 0; m.started = false; m.mv = 0; m.side = 0; },
+    stirOnce(m, amt){
+      if(m.done) return;
+      m.d += amt; m.idle = 0; m.started = true; m.side ^= 1;
+      $('stSp').style.left = (m.side ? 58 : 30) + '%';
+      const p = $('stPan'); p.classList.remove('hop'); void p.offsetWidth; p.classList.add('hop');
+      if(Math.random() < .5) noise(.12,.05,2200);
+      if(m.d >= 100){ setW('stD',100); finishMG(clamp(1 - m.b/100)); }
+    },
+    down(m){ MG.stir.stirOnce(m, 7); },
+    move(m, dx, dy){ m.mv += Math.abs(dx) + Math.abs(dy); if(m.mv > 45){ m.mv = 0; MG.stir.stirOnce(m, 4); } },
+    update(m, dt){
+      if(m.done) return;
+      m.idle += dt;
+      if(m.started && m.idle > .35) m.b = Math.min(100, m.b + 32*dt);
+      setW('stD', m.d); setW('stB', m.b); $('stSm').style.opacity = Math.min(1, m.b/50);
+      if(m.b >= 100) finishMG(0, '새까맣게 탔다!');
+    },
+    sound:{every:.5, when:()=>true, play:()=>noise(.25,.015,1500)}
+  },
+  /* 🍤 튀기기: 노릇할 때 건지기 */
+  fry:{
+    title:()=>'🍤 튀기기', help:'색이 노릇노릇(초록 칸)해지면 건져요!', btn:'건지기!',
+    html:()=>`${colorMeter('frM')}<div class="pot"><div class="oil" id="frOil">${contentsHTML()}
+      ${Array.from({length:9},(_,i)=>`<span class="bub" style="left:${6+i*10}%;animation-delay:${(i*.13).toFixed(2)}s"></span>`).join('')}</div></div>
+      <div class="flames">🔥🔥🔥🔥</div>`,
+    init(m){ m.d = 0; m.rate = 17 + Math.random()*6; },
+    update(m, dt){
+      if(m.done) return;
+      m.d += m.rate*dt; tint('frOil', m.d); setMk('frM', m.d);
+      if(m.d >= 120) finishMG(0, '새까맣게 탔다!');
+    },
+    down(m){ finishMG(doneQ(m.d)); },
+    sound:{every:.1, when:()=>true, play:()=>noise(.09,.035,6000)}
+  },
+  /* 🔥 굽기: 앞면 노릇 → 뒤집기, 뒷면 노릇 → 꺼내기 */
+  bake:{
+    title:()=>'🔥 굽기', help:'앞면이 노릇해지면 뒤집고, 뒷면도 노릇해지면 꺼내요!', btn:'뒤집기!',
+    html:()=>`${colorMeter('bkM')}<div class="oven"><div class="win"><div class="tray" id="bkT">${contentsHTML()}</div></div>
+      <div class="bk-side" id="bkS">앞면 굽는 중…</div></div>`,
+    init(m){ m.d = 0; m.qs = []; m.rate = 20 + Math.random()*6; },
+    update(m, dt){
+      if(m.done) return;
+      m.d += m.rate*dt; tint('bkT', m.d); setMk('bkM', m.d);
+      if(m.d >= 120) MG.bake.down(m, true);
+    },
+    down(m, auto){
+      const q = auto ? 0 : doneQ(m.d); m.qs.push(q);
+      if(m.qs.length === 1){
+        popText(auto ? '탔다!' : q>.75 ? '뒤집기 성공!' : '뒤집!');
+        m.d = 0; m.rate = 20 + Math.random()*6;
+        const t = $('bkT'); t.classList.remove('flip'); void t.offsetWidth; t.classList.add('flip');
+        $('bkS').textContent = '뒷면 굽는 중…'; $('mgBtn').textContent = '꺼내기!';
+        beep(700,.08,'triangle');
+      } else finishMG(avg(m.qs));
+    },
+    sound:{every:.7, when:()=>true, play:()=>beep(170,.5,'sine',.03)}
+  },
+  /* 🌀 갈기: 꾹 눌러 갈다가 초록 칸에서 떼기 */
+  grind:{
+    title:()=>'🌀 갈기', help:'버튼을 꾹 누르고 있다가, 막대가 초록 칸에 오면 손을 떼요', btn:'꾹 누르기',
+    html:()=>`<div class="cm bm"><i id="grF"></i><div class="cm-zone" style="left:${70/1.1}%;width:${15/1.1}%"></div>
+      <span class="cm-l">덩어리</span><span class="cm-r">물처럼</span></div>
+      <div class="blender" id="grB"><div class="lid"></div><div class="jar"><div class="swirl" id="grS">${contentsHTML()}</div>
+      <div class="gr-mix" id="grX"></div></div><div class="base"><span></span></div></div>`,
+    init(m){ m.s = 0; m.hold = false; },
+    update(m, dt){
+      if(m.done) return;
+      if(m.hold){
+        m.s += 30*dt;
+        if(m.s >= 110){ m.s = 110; m.hold = false; $('grB').classList.remove('on'); finishMG(.05, '물처럼 됐어!'); }
+      }
+      $('grF').style.width = (m.s/1.1) + '%';
+      $('grX').style.opacity = Math.min(.95, m.s/90);
+      $('grS').style.opacity = Math.max(0, 1 - m.s/80);
+    },
+    down(m){ m.hold = true; $('grB').classList.add('on'); },
+    up(m){
+      if(!m.hold) return;
+      m.hold = false; $('grB').classList.remove('on');
+      if(m.s >= 3) finishMG(bandQ(m.s, 70, 85));
+    },
+    sound:{every:.15, when:m=>m.hold, play:()=>beep(95+Math.random()*25,.18,'sawtooth',.035)}
+  }
+};
+
+/* ================= 미니게임 진행 ================= */
+function openMG(type, k){
+  const d = MG[type];
+  busy = true;
+  mg = {type, ing:k, t:0, last:performance.now(), done:false, sT:0};
+  $('mgTitle').textContent = d.title(k);
+  $('mgHelp').textContent = d.help;
+  $('mgBtn').textContent = d.btn;
+  $('mgStage').className = 'mstage';
+  $('mgStage').innerHTML = d.html(k);
+  d.init(mg);
+  $('tool').textContent = ACTS[type].icon;
+  $('chef').classList.add('cooking');
+  chefSay(`${ACTS[type].icon} ${ACTS[type].name} 시작!`);
+  $('mgOv').classList.remove('hide');
+  mg.raf = requestAnimationFrame(mgLoop);
+}
+function mgLoop(t){
+  if(!mg) return;
+  const dt = Math.min(.05, (t - mg.last)/1000); mg.last = t; mg.t += dt;
+  const d = MG[mg.type];
+  d.update(mg, dt);
+  if(mg && !mg.done && d.sound && d.sound.when(mg)){
+    mg.sT += dt;
+    if(mg.sT >= d.sound.every){ mg.sT = 0; d.sound.play(mg); }
+  }
+  if(mg) mg.raf = requestAnimationFrame(mgLoop);
+}
+function finishMG(q, msg){
+  if(!mg || mg.done) return;
+  mg.done = true; q = clamp(q);
+  steps.push({a:mg.type, ing:mg.ing, q});
+  const label = msg || (q>=.9 ? '완벽해! ✨' : q>=.65 ? '좋아! 👍' : q>=.35 ? '조금 아쉬워…' : '앗, 망했다! 💦');
+  setTimeout(()=>popText(label), 200);
+  chefSay(label);
+  if(q >= .9) tune([660,880,1100]); else if(q < .35) beep(200,.25,'sawtooth',.04);
+  const me = mg;
+  setTimeout(()=>{ if(mg === me) closeMG(); }, 950);
+}
+function closeMG(){
+  if(!mg) return;
+  cancelAnimationFrame(mg.raf); mg = null;
+  $('mgOv').classList.add('hide');
+  $('chef').classList.remove('cooking');
+  busy = false;
+  renderPlate();
+}
+function abortMG(){
+  if(!mg) return;
+  cancelAnimationFrame(mg.raf); mg = null;
+  $('mgOv').classList.add('hide');
+  $('chef').classList.remove('cooking');
+}
+function mgDown(){ if(mg && !mg.done) MG[mg.type].down(mg); }
+function mgUp(){ if(mg && !mg.done && MG[mg.type].up) MG[mg.type].up(mg); }
+$('mgBtn').addEventListener('pointerdown', e=>{ e.preventDefault(); mgDown(); });
+$('mgStage').addEventListener('pointerdown', e=>{ e.preventDefault(); mgDown(); });
+window.addEventListener('pointerup', mgUp);
+$('mgStage').addEventListener('pointermove', e=>{ if(mg && !mg.done && MG[mg.type].move) MG[mg.type].move(mg, e.movementX, e.movementY); });
+document.addEventListener('keydown', e=>{
+  if(e.code === 'Space' && uk && !uk.opened){ e.preventDefault(); if(!e.repeat) tapLock(); return; }
+  if(e.code === 'Space' && mg){ e.preventDefault(); if(!e.repeat) mgDown(); }
+});
+document.addEventListener('keyup', e=>{ if(e.code === 'Space' && mg){ e.preventDefault(); mgUp(); } });
+
+/* ================= 내놓기 + 등급 ================= */
+$('btnServe').onclick = ()=>{
+  if(!cur || busy) return;
+  if(!steps.length){ toast('아직 아무것도 안 만들었어요!'); return; }
+  const r = cur.r;
+  const remain = r.steps.slice();
+  const matched = [];
+  let extra = 0;
+  steps.forEach(s=>{
+    const i = remain.indexOf(keyOf(s));
+    if(i >= 0){ remain.splice(i,1); matched.push(s); } else extra++;
+  });
+  const missing = remain.length;
+  const orderWrong = !missing && !extra && steps.map(keyOf).join() !== r.steps.join();
+  const acc = Math.max(0, 50 - missing*15 - extra*10 - (orderWrong ? 8 : 0));
+  const skill = Math.round(30 * matched.reduce((a,s)=>a+s.q,0) / r.steps.length);
+  const spd = Math.round(20 * Math.min(1, (cur.left/cur.max)/0.6));
+  showResult(acc + skill + spd, {acc, skill, spd, missing:remain, extra, orderWrong});
+};
+
+function gradeOf(score){ return GRADES.find(g=>score>=g[1]); }
+
+function showResult(score, info, angry=false){
+  busy = true;
+  const [g,,mult] = angry ? GRADES[GRADES.length-1] : gradeOf(score);
+  const r = cur.r;
+  if(['SSS','SS','S'].includes(g) && !angry) combo++; else combo = 0;
+  const bonus = Math.min(0.3, Math.max(0, combo-1)*0.05);
+  const vip = cur.vip;
+  const vipTip = (vip && !angry) ? ({SSS:150, SS:80, S:40}[g] || 0) : 0;
+  const earn = angry ? 0 : Math.round(r.price * mult * (1+bonus) * (vip ? 2.5 : 1)) + vipTip;
+  S.money += earn; S.served++; S.grades[g] = (S.grades[g]||0)+1;
+  if(vip) S.vip = (S.vip||0) + 1;
+  save();
+
+  const good = ['SSS','SS','S','A'].includes(g) && !angry;
+  const mood = good ? 'happy' : (angry || g==='D' || g==='C') ? 'angry' : 'normal';
+  $('custSvg').innerHTML = parrot(cur.c, {...cur.opts, mood});
+  drawChef(good ? 'happy' : 'normal');
+
+  $('resTitle').textContent = angry ? `손님 ${cur.c.name}이(가) 기다리다 떠났어요…` : `${r.emoji} ${r.name}`;
+  $('resGrade').textContent = g;
+  $('resGrade').className = 'grade g-' + g;
+  $('resLine').textContent = angry ? (vip ? 'VIP를 기다리게 하다니! 😤' : '너무 오래 걸렸어! 😤') : `${vip?'👑 VIP':'손님'}: "${CUST_LINE[g]}"`;
+  if(angry) $('resBreak').innerHTML = '다음 손님은 더 빨리 만들어 봐요!';
+  else{
+    const probs = [];
+    if(info.missing.length) probs.push(`빠진 단계: ${info.missing.map(stepLabel).join(', ')}`);
+    if(info.extra) probs.push(`필요 없는 단계 ${info.extra}개`);
+    if(info.orderWrong) probs.push('순서가 달라요');
+    $('resBreak').innerHTML = `${probs.length ? probs.join(' · ') + '<br>' : '레시피 완벽! 👏<br>'}
+      순서·재료 ${info.acc}/50 · 솜씨 ${info.skill}/30 · 속도 ${info.spd}/20 → <b>총 ${score}점</b>`;
+  }
+  $('resEarn').textContent = angry ? '💰 +0원' : `💰 +${earn}원${bonus?` (콤보 +${Math.round(bonus*100)}%)`:''}${vip?` 👑 VIP ×2.5${vipTip?` + 팁 ${vipTip}원`:''}`:''}`;
+  $('resOv').classList.remove('hide');
+  chefSay(angry ? '꽥… 너무 느렸어.' : CHEF_LINE[g]);
+  if(g==='SSS') tune([660,880,1100,1320,1760]); else if(good) tune([660,880,1100]); else beep(220,.3,'sawtooth',.04);
+  renderStats();
+  setTimeout(()=>{ $('resOv').classList.add('hide'); busy = false; customerLeaves(); }, 2800);
+}
+
+/* ================= 비밀 레시피 개봉 ================= */
+$('book').addEventListener('click', e=>{
+  const b = e.target.closest('[data-unlock]'); if(!b) return;
+  const r = RECIPES.find(x=>x.id===b.dataset.unlock);
+  if(S.money < r.cost){ toast('돈이 부족해요!'); return; }
+  S.money -= r.cost; S.unlocked.push(r.id); save();
+  openUnlock(r);
+  renderAll();
+});
+
+/* ===== 개봉 연출: 자물쇠 3번 톡톡 → 번쩍! → 색종이 + 레시피 공개 ===== */
+let uk = null, justId = null;
+function openUnlock(r){
+  uk = {r, taps:0, opened:false};
+  $('unlockOv').classList.remove('hide','open');
+  $('ukP1').classList.remove('gone'); $('ukP2').classList.add('gone');
+  $('ukLock').className = 'uk-lock'; $('ukLock').textContent = '🔒';
+  $('ukChest').className = 'uk-chest';
+  $('ukTaps').textContent = '○○○';
+  $('ukConf').innerHTML = '';
+  uk.drum = setInterval(()=>noise(.05, .03, 700 + uk.taps*450), 110);   // 두구두구
+}
+function tapLock(){
+  if(!uk || uk.opened) return;
+  uk.taps++;
+  const l = $('ukLock'); l.classList.remove('hit'); void l.offsetWidth; l.classList.add('hit');
+  $('ukChest').classList.add('c' + uk.taps);
+  $('ukTaps').textContent = '●'.repeat(uk.taps) + '○'.repeat(3 - uk.taps);
+  beep(380 + uk.taps*220, .12, 'square', .05); noise(.08, .08, 3000);
+  if(uk.taps >= 3) burstOpen();
+}
+function burstOpen(){
+  uk.opened = true; clearInterval(uk.drum);
+  const l = $('ukLock'); l.textContent = '🔓'; l.classList.remove('hit'); void l.offsetWidth; l.classList.add('fly');
+  const r = uk.r;
+  setTimeout(()=>{
+    if(!uk) return;
+    const f = document.createElement('div'); f.className = 'flash'; document.body.appendChild(f); setTimeout(()=>f.remove(), 700);
+    noise(.45, .12, 1200);
+    $('unlockOv').classList.add('open');
+    $('ukP1').classList.add('gone'); $('ukP2').classList.remove('gone');
+    $('ukDish').textContent = r.emoji;
+    const chars = [...r.name]; let i = 0; $('ukName').textContent = '';
+    uk.type = setInterval(()=>{                                   // 이름 타자 효과
+      $('ukName').textContent += chars[i++] || '';
+      beep(1200, .02, 'square', .02);
+      if(i >= chars.length) clearInterval(uk.type);
+    }, 75);
+    $('ukSteps').innerHTML = r.steps.map((key,j)=>{               // 단계 하나씩 공개
+      const [a,k] = key.split(':');
+      const d = `style="animation-delay:${(.7 + j*.2).toFixed(2)}s"`;
+      return k ? `<span class="st" ${d}>${ING[k].e}<b>${ACTS[a].name}</b></span>`
+               : `<span class="st cook" ${d}>${ACTS[a].icon}<b>${ACTS[a].name}</b></span>`;
+    }).join('');
+    $('ukPrice').style.animationDelay = (.9 + r.steps.length*.2).toFixed(2) + 's';
+    $('ukPrice').textContent = `💰 기본 가격 ${r.price}원 · 손님들이 이 메뉴를 자주 주문해요!`;
+    $('ukChef').innerHTML = parrot(CHEF, {hat:true, apron:true, mood:'happy'});
+    confetti();
+    tune([523,659,784,1047,1319,1568]); setTimeout(()=>tune([1047,1319,1568,2093]), 750);
+  }, 380);
+}
+function confetti(){
+  const cols = ['#ff9eb0','#ffd84d','#93d4bd','#7fa6cc','#b8a5e3','#ffbf7a','#ffffff'];
+  const ems = ['🪶','✨','🌟','🎉'];
+  let h = '';
+  for(let i=0;i<80;i++){
+    const st = `left:${(Math.random()*100).toFixed(1)}vw;animation-duration:${(2.2+Math.random()*2.4).toFixed(2)}s;animation-delay:${(Math.random()*1.4).toFixed(2)}s;`;
+    h += i%5===0 ? `<span class="conf" style="${st}">${ems[(i/5)%4]}</span>`
+                 : `<span class="conf piece" style="${st}background:${cols[i%cols.length]}"></span>`;
+  }
+  $('ukConf').innerHTML = h;
+}
+function closeUnlock(){
+  if(uk){ clearInterval(uk.drum); clearInterval(uk.type); justId = uk.r.id; }
+  uk = null;
+  $('unlockOv').classList.add('hide'); $('unlockOv').classList.remove('open');
+  $('ukConf').innerHTML = '';
+  renderBook();
+  setTimeout(()=>{ justId = null; renderBook(); }, 4200);
+}
+$('ukChest').addEventListener('pointerdown', e=>{ e.preventDefault(); tapLock(); });
+$('btnUnlockOk').onclick = closeUnlock;
+
+$('btnReset').onclick = ()=>{
+  if(!confirm('돈, 비밀 레시피, 기록이 모두 지워져요. 처음부터 할까요?')) return;
+  localStorage.removeItem(SAVE_KEY); location.reload();
+};
+
+/* ================= 시간 흐름 ================= */
+function tick(t){
+  const dt = Math.min(0.1, (t-lastT)/1000); lastT = t;
+  const paused = !$('startOv').classList.contains('hide') || !$('unlockOv').classList.contains('hide');
+  if(cur && !paused && $('resOv').classList.contains('hide')){
+    cur.left -= dt;
+    const f = Math.max(0, cur.left/cur.max), pat = $('pat');
+    if(pat){ pat.style.width = (f*100)+'%'; pat.style.background = f>.5?'#2fb36b':f>.25?'#ff9f1c':'#e63b2e'; }
+    $('cust').classList.toggle('hurry', f < .25);
+    if(cur.left <= 0){
+      abortMG();
+      $('choiceOv').classList.add('hide');
+      showResult(0, {}, true);
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ================= 시작 ================= */
+drawChef();
+$('startChef').innerHTML = parrot(CHEF, {hat:true, apron:true, mood:'happy'});
+renderStatic(); renderAll(); chefSay('오늘도 맛있게 만들어 보자!');
+if(S.served>0) $('btnStart').textContent = `🦜 이어서 영업하기 (💰${S.money}원)`;
+$('btnStart').onclick = ()=>{ $('startOv').classList.add('hide'); beep(660,.1); setTimeout(newCustomer, 500); };
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
